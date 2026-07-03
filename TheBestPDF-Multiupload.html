@@ -1,0 +1,611 @@
+<style>
+  /* ── TheBestPDF · Multiupload — self-contained prototype ──────────
+     Palette & metrics are the product's own Figma tokens (honored, not reinvented). */
+  :root {
+    --mu-primary: #3758f9;
+    --mu-primary-hover: #2b46c7;
+    --mu-primary-press: #223a9e;
+    --mu-ink: #212e45;
+    --mu-ink-2: #4c5e7f;
+    --mu-navy: #0b102c;
+    --mu-hair: rgba(0, 0, 0, 0.15);
+    --mu-divider: rgba(0, 0, 0, 0.12);
+    --mu-add-border: #cbd7e6;
+    --mu-shadow-card: 0 4px 10px rgba(91, 91, 91, 0.16);
+    --mu-shadow-slot: 0 -4px 12px rgba(0, 0, 0, 0.04);
+    --mu-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .mu-root, .mu-root *, .mu-root *::before, .mu-root *::after { box-sizing: border-box; }
+  .mu-root {
+    font-family: var(--mu-font);
+    color: var(--mu-ink);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background: #fff;
+  }
+  :where(.mu-root button) { font-family: inherit; font-size: inherit; cursor: pointer; border: none; background: none; padding: 0; }
+  .mu-root a { color: inherit; }
+  .mu-root :focus-visible { outline: 2px solid var(--mu-primary); outline-offset: 2px; border-radius: 4px; }
+
+  .mu-ico { flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .mu-ico--fill { fill: currentColor; stroke: none; }
+
+  /* hero */
+  .mu-hero {
+    position: relative;
+    overflow: hidden;
+    background-color: #eef1fb;
+    background-image:
+      radial-gradient(1200px 900px at 88% 20%, rgba(215, 223, 252, 0.9) 0%, rgba(215, 223, 252, 0) 60%),
+      linear-gradient(180deg, #f5f6fe 0%, #eef1fb 55%, #eaeefb 100%);
+    padding-bottom: 40px;
+  }
+  .mu-hero::before {
+    content: '';
+    position: absolute; right: -180px; top: -120px;
+    width: 760px; height: 760px; border-radius: 9999px; pointer-events: none;
+    box-shadow: inset 0 0 0 1.5px rgba(120, 140, 255, 0.10), 0 0 0 120px rgba(120, 140, 255, 0.035), 0 0 0 260px rgba(120, 140, 255, 0.02);
+  }
+  .mu-wrap { position: relative; max-width: 1440px; margin: 0 auto; }
+
+  /* header */
+  .mu-header { display: flex; align-items: center; justify-content: space-between; height: 88px; padding: 0 20px; gap: 16px; }
+  .mu-nav { display: flex; align-items: center; gap: 32px; }
+  .mu-nav-item { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; color: var(--mu-ink); transition: color 0.15s; white-space: nowrap; }
+  .mu-nav-item:hover { color: var(--mu-primary); }
+  .mu-nav-item.is-active { color: var(--mu-primary); }
+  .mu-nav-sep { width: 1px; height: 26px; background: var(--mu-divider); }
+  .mu-login { display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 20px; border: 1px solid color-mix(in srgb, var(--mu-primary) 50%, transparent); border-radius: 4px; font-size: 14px; font-weight: 600; color: var(--mu-primary); transition: background 0.15s; white-space: nowrap; }
+  .mu-login:hover { background: color-mix(in srgb, var(--mu-primary) 6%, transparent); }
+
+  /* hero row */
+  .mu-herorow { display: flex; align-items: center; gap: 64px; padding: 36px 88px 0; flex-wrap: wrap; }
+  .mu-left { flex: 1 1 480px; min-width: 320px; max-width: 580px; display: flex; flex-direction: column; gap: 48px; }
+  .mu-right { flex: 0 1 620px; display: flex; justify-content: flex-end; min-width: 0; }
+
+  .mu-head-block { display: flex; flex-direction: column; gap: 36px; }
+  .mu-title-block { display: flex; flex-direction: column; gap: 20px; }
+  .mu-h1 { margin: 0; font-size: 44px; line-height: 48px; font-weight: 700; letter-spacing: -0.01em; color: var(--mu-ink); text-wrap: balance; }
+  .mu-sub { margin: 0; font-size: 20px; line-height: 24px; font-weight: 500; color: var(--mu-ink-2); max-width: 32ch; }
+
+  .mu-tp { display: flex; flex-direction: column; gap: 16px; }
+  .mu-tp-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .mu-tp-excellent { font-size: 23px; line-height: 28px; font-weight: 700; }
+  .mu-stars { display: flex; align-items: center; gap: 3px; }
+  .mu-star { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 2px; background: #00b67a; color: #fff; }
+  .mu-star--half { position: relative; background: #dcdce6; overflow: hidden; }
+  .mu-star--half .mu-half { position: absolute; inset: 0 50% 0 0; background: #00b67a; }
+  .mu-star--half .mu-ico { position: relative; }
+  .mu-tp-brand { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; }
+  .mu-tp-brand b { font-size: 16px; font-weight: 700; }
+  .mu-trusted { margin: 0; font-size: 14px; line-height: 18px; color: var(--mu-ink-2); }
+  .mu-trusted b { color: var(--mu-ink); font-weight: 600; }
+
+  .mu-usedby { display: flex; flex-direction: column; gap: 16px; }
+  .mu-usedby-label { margin: 0; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--mu-ink-2); }
+  .mu-usedby-row { display: flex; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+  .mu-usecase { display: flex; align-items: center; gap: 10px; min-width: 150px; }
+  .mu-usecase .mu-ico { color: var(--mu-primary); }
+  .mu-usecase span { font-size: 14px; line-height: 18px; color: var(--mu-ink); }
+
+  /* upload card shell */
+  .mu-cardwrap { display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(620px, 100%); }
+  .mu-card { width: 100%; background: #fff; border-radius: 24px; box-shadow: var(--mu-shadow-card); }
+  .mu-anim { animation: mu-fade 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+
+  /* empty dropzone */
+  .mu-dropcard { padding: 20px; }
+  .mu-dashed { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 326px; padding: 40px; text-align: center; border: 2px dashed var(--mu-primary); border-radius: 16px; transition: background 0.15s, border-color 0.15s; }
+  .mu-dropcard.mu-drop--over .mu-dashed { background: color-mix(in srgb, var(--mu-primary) 5%, transparent); }
+  .mu-drop-title { margin: 0; font-size: 20px; line-height: 24px; font-weight: 500; color: var(--mu-ink); }
+  .mu-drop-textwrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-bottom: 8px; }
+  .mu-drop-sub { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-size: 14px; line-height: 18px; color: var(--mu-ink-2); }
+  .mu-drop-sub b { font-weight: 700; opacity: 0.5; }
+
+  /* split button */
+  .mu-split { position: relative; display: inline-flex; }
+  .mu-split-inner { display: inline-flex; border-radius: 4px; overflow: hidden; }
+  .mu-split-main { display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 24px; background: var(--mu-primary); color: #fff; font-size: 16px; font-weight: 700; transition: background 0.15s; }
+  .mu-split-main:hover { background: var(--mu-primary-hover); }
+  .mu-split-main:active { background: var(--mu-primary-press); }
+  .mu-split-div { width: 1px; background: rgba(255, 255, 255, 0.4); margin: 16px 0; }
+  .mu-split-chev { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; background: var(--mu-primary); color: #fff; transition: background 0.15s; }
+  .mu-split-chev:hover { background: var(--mu-primary-hover); }
+  .mu-split-chev .mu-ico { transition: transform 0.2s; }
+  .mu-split.is-open .mu-split-chev .mu-ico { transform: rotate(180deg); }
+
+  /* small split (Add files) */
+  .mu-split--sm .mu-split-inner { border: 1px solid var(--mu-add-border); }
+  .mu-split--sm .mu-split-main { height: 38px; padding: 0 16px; background: #fff; color: var(--mu-ink); font-size: 14px; font-weight: 600; gap: 6px; }
+  .mu-split--sm .mu-split-main:hover { background: rgba(0, 0, 0, 0.03); }
+  .mu-split--sm .mu-split-div { background: color-mix(in srgb, var(--mu-ink) 40%, transparent); margin: 8px 0; }
+  .mu-split--sm .mu-split-chev { width: 40px; height: 38px; background: #fff; color: var(--mu-ink); }
+  .mu-split--sm .mu-split-chev:hover { background: rgba(0, 0, 0, 0.03); }
+
+  /* source menu */
+  .mu-menu { position: absolute; top: 100%; right: 0; margin-top: 8px; width: 220px; background: #fff; border: 1px solid rgba(0, 0, 0, 0.05); border-radius: 8px; padding: 6px 0; box-shadow: 0 8px 28px rgba(33, 46, 69, 0.16); z-index: 30; animation: mu-fade 0.16s ease both; }
+  .mu-menu[hidden] { display: none; }
+  .mu-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 16px; font-size: 14px; color: var(--mu-ink); transition: background 0.12s; text-align: left; }
+  .mu-menu-item:hover { background: color-mix(in srgb, var(--mu-primary) 6%, transparent); }
+  .mu-menu-item .mu-ico { color: var(--mu-ink-2); }
+
+  .mu-terms { margin: 0; text-align: center; font-size: 13px; line-height: 16px; letter-spacing: 0.02em; color: var(--mu-ink-2); }
+  .mu-terms a { text-decoration: underline; }
+  .mu-terms a:hover { color: var(--mu-primary); }
+
+  /* list card */
+  .mu-listcard { padding-top: 24px; overflow: hidden; }
+  .mu-list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px; }
+  .mu-list-count { margin: 0; font-size: 18px; line-height: 26px; color: var(--mu-ink); }
+  .mu-list-count b { font-variant-numeric: tabular-nums; font-weight: 400; }
+  .mu-list-body { padding: 14px 24px 0; }
+  .mu-table { max-height: 312px; overflow-y: auto; border: 1px solid var(--mu-hair); border-radius: 8px; scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.28) transparent; }
+  .mu-table::-webkit-scrollbar { width: 6px; }
+  .mu-table::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.28); border-radius: 8px; }
+
+  .mu-row { display: flex; align-items: center; gap: 4px; height: 78px; padding: 0 8px; background: #fff; transition: background 0.12s, opacity 0.12s; }
+  .mu-row + .mu-row { border-top: 1px solid var(--mu-hair); }
+  .mu-row--dragging { opacity: 0.4; }
+  .mu-row--over { background: color-mix(in srgb, var(--mu-primary) 6%, transparent); }
+  .mu-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .mu-handle { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 2px; color: var(--mu-ink-2); cursor: grab; }
+  .mu-handle:hover { background: rgba(0, 0, 0, 0.04); }
+  .mu-handle:active { cursor: grabbing; }
+  .mu-row-meta { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; flex: 1; }
+  .mu-row-name { margin: 0; font-size: 15px; line-height: 20px; color: var(--mu-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu-row-size { font-size: 14px; line-height: 18px; color: var(--mu-ink-2); }
+  .mu-row-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+  .mu-iconbtn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 4px; color: var(--mu-ink-2); transition: background 0.12s, color 0.12s; }
+  .mu-iconbtn:hover { background: rgba(0, 0, 0, 0.05); color: var(--mu-ink); }
+
+  /* thumbnail */
+  .mu-thumb { width: 40px; height: 54px; flex: none; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.1); overflow: hidden; background: #fff; position: relative; }
+  .mu-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mu-thumb-lines { display: flex; flex-direction: column; gap: 3px; padding: 7px 5px 0; }
+  .mu-thumb-lines span { display: block; height: 2px; border-radius: 2px; background: rgba(0, 0, 0, 0.1); }
+  .mu-thumb-badge { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0; text-align: center; font-size: 7px; font-weight: 700; text-transform: uppercase; color: #fff; letter-spacing: 0.03em; }
+
+  /* progress */
+  .mu-prog { display: flex; align-items: center; gap: 8px; padding-right: 16px; }
+  .mu-prog-track { flex: 1; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--mu-primary) 15%, transparent); overflow: hidden; }
+  .mu-prog-fill { height: 100%; border-radius: 999px; background: var(--mu-primary); transition: width 0.1s linear; }
+  .mu-prog-pct { width: 36px; text-align: right; font-size: 12px; color: var(--mu-ink-2); font-variant-numeric: tabular-nums; }
+
+  /* slot */
+  .mu-slot { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; padding: 16px 24px 24px; box-shadow: var(--mu-shadow-slot); }
+  .mu-merge { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 22px; color: var(--mu-ink); }
+  .mu-merge .mu-ico { color: var(--mu-ink-2); }
+  .mu-cta { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 56px; border-radius: 4px; background: var(--mu-primary); color: #fff; font-size: 16px; font-weight: 700; transition: background 0.15s; }
+  .mu-cta:hover:not(:disabled) { background: var(--mu-primary-hover); }
+  .mu-cta:active:not(:disabled) { background: var(--mu-primary-press); }
+  .mu-cta:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* done */
+  .mu-done { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 56px 40px; text-align: center; }
+  .mu-done-badge { display: flex; align-items: center; justify-content: center; width: 80px; height: 80px; border-radius: 999px; background: color-mix(in srgb, #13c296 10%, transparent); color: #13c296; }
+  .mu-done h3 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; color: var(--mu-ink); }
+  .mu-done p { margin: 0; max-width: 380px; font-size: 16px; line-height: 24px; color: var(--mu-ink-2); }
+  .mu-startover { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border: 1px solid color-mix(in srgb, var(--mu-primary) 50%, transparent); border-radius: 4px; font-size: 14px; font-weight: 600; color: var(--mu-primary); transition: background 0.15s; }
+  .mu-startover:hover { background: color-mix(in srgb, var(--mu-primary) 6%, transparent); }
+
+  /* backdrop */
+  .mu-backdrop { background: #fff; padding: 96px 88px; }
+  .mu-backdrop-head { max-width: 1264px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+  .mu-backdrop-head h2 { margin: 0; font-size: 40px; line-height: 48px; font-weight: 700; color: var(--mu-ink); text-wrap: balance; }
+  .mu-backdrop-head p { margin: 0; max-width: 560px; font-size: 18px; line-height: 28px; color: var(--mu-ink-2); }
+  .mu-features { max-width: 1264px; margin: 56px auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .mu-feature { display: flex; flex-direction: column; gap: 12px; padding: 32px; border: 1px solid rgba(0, 0, 0, 0.06); border-radius: 16px; background: #f7f8fe; }
+  .mu-feature-ico { width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--mu-primary) 10%, transparent); display: flex; align-items: center; justify-content: center; color: var(--mu-primary); }
+  .mu-feature h3 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: var(--mu-ink); }
+  .mu-feature p { margin: 0; font-size: 15px; line-height: 24px; color: var(--mu-ink-2); }
+
+  /* toasts */
+  .mu-toasts { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 10px; align-items: center; pointer-events: none; }
+  .mu-toast { display: flex; align-items: center; gap: 10px; background: var(--mu-ink); color: #fff; padding: 12px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); max-width: 520px; animation: mu-toast-in 0.22s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+
+  @keyframes mu-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes mu-toast-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mu-anim, .mu-toast, .mu-menu { animation: none !important; }
+    .mu-prog-fill { transition: none; }
+  }
+
+  @media (max-width: 1120px) {
+    .mu-herorow { padding: 32px 40px 0; gap: 40px; }
+    .mu-nav { display: none; }
+    .mu-right { flex-basis: 100%; justify-content: center; }
+    .mu-backdrop { padding: 72px 40px; }
+  }
+  @media (max-width: 720px) {
+    .mu-h1 { font-size: 34px; line-height: 40px; }
+    .mu-herorow { padding: 24px 20px 0; }
+    .mu-features { grid-template-columns: 1fr; }
+    .mu-backdrop-head h2 { font-size: 30px; line-height: 38px; }
+    .mu-header { padding: 0 16px; }
+  }
+</style>
+
+<div class="mu-root">
+  <section class="mu-hero">
+    <div class="mu-wrap">
+      <header class="mu-header">
+        <a href="#" onclick="return false" aria-label="TheBestPDF" style="display:flex;align-items:center">
+          <svg width="160" height="30" viewBox="0 0 160 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14.5455 29.548C22.5787 29.548 29.0909 23.0454 29.0909 15.024C29.0909 7.00261 22.5787 0.5 14.5455 0.5C6.51222 0.5 0 7.00261 0 15.024C0 23.0454 6.51222 29.548 14.5455 29.548Z" fill="#3758F9"/>
+            <path d="M9.33939 20.6776V12.8886C9.33939 12.5 9.48091 12.1704 9.76383 11.8995C10.0469 11.6287 10.383 11.4933 10.7721 11.4933H18.5372C18.9264 11.4933 20.0668 11.5383 20.344 11.815C20.7799 12.0799 20.9883 12.5177 20.9883 12.9062V18.5582L17.4506 22.0905H10.7545C10.3653 22.0905 10.0322 21.9521 9.755 21.6755C9.47792 21.3988 9.33939 21.0662 9.33939 20.6776ZM5.81939 10.9634C5.74869 10.5749 5.82535 10.2246 6.04937 9.9126C6.27339 9.60057 6.58004 9.40914 6.96919 9.33854L14.6459 7.97853C15.035 7.90793 15.3858 7.98448 15.6983 8.20817C16.0107 8.43187 16.2023 8.73806 16.2732 9.12664L16.45 10.0803H10.7545C9.97617 10.0803 9.30994 10.357 8.75566 10.9105C8.20138 11.4638 10.1985 18.876 10.1985 19.6532H7.9243C7.73569 19.5472 7.57354 19.4059 7.43787 19.2293C7.30231 19.0527 7.21682 18.8525 7.18141 18.6288L5.81939 10.9634ZM18.5372 17.8516H16.4147C16.2141 17.8516 16.0462 17.9194 15.9105 18.0547C15.7749 18.1902 15.7071 18.3579 15.7071 18.5582V20.6776L18.5372 17.8516Z" fill="#000E4F"/>
+            <path d="M11.6138 20.6776V12.8886C11.6138 12.5 11.7552 12.1704 12.0382 11.8995C12.3213 11.6287 12.6574 11.4933 13.0465 11.4933H20.8117C21.2008 11.4933 21.5339 11.6317 21.811 11.9083C22.0881 12.185 22.2266 12.5177 22.2266 12.9062V18.5582L18.689 22.0905H13.0288C12.6396 22.0905 12.3065 21.9521 12.0294 21.6755C11.7523 21.3988 11.6138 21.0662 11.6138 20.6776ZM8.0938 10.9634C8.0231 10.5749 8.09976 10.2246 8.32378 9.9126C8.54781 9.60057 8.85445 9.40914 9.24349 9.33854L16.9201 7.97853C17.3093 7.90793 17.6602 7.98448 17.9727 8.20817C18.2852 8.43187 18.4767 8.73806 18.5476 9.12664L18.7244 10.0803H13.0288C12.2506 10.0803 11.5842 10.357 11.0301 10.9105C10.4758 11.4638 10.1987 12.1292 10.1987 12.9062V19.6532C10.01 19.5472 9.84784 19.4059 9.71228 19.2293C9.57672 19.0527 9.49112 18.8525 9.45583 18.6288L8.0938 10.9634ZM20.8117 17.8516H18.689C18.4886 17.8516 18.3206 17.9194 18.1849 18.0547C18.0493 18.1902 17.9815 18.3579 17.9815 18.5582V20.6776L20.8117 17.8516Z" fill="white"/>
+            <path d="M38.3608 22.1689V11.1694H34.0166V8.61315H45.8469V11.1694H41.5027V22.1689H38.3608Z" fill="#0B102C"/>
+            <path d="M53.6658 11.5954C54.4933 11.5954 55.2303 11.7632 55.8768 12.0989C56.5361 12.4217 57.0533 12.9252 57.4283 13.6094C57.8032 14.2807 57.9907 15.1457 57.9907 16.2044V22.1689H54.9652V16.6691C54.9652 15.83 54.7778 15.2103 54.4028 14.81C54.0408 14.4098 53.5236 14.2097 52.8513 14.2097C52.3729 14.2097 51.9398 14.313 51.5519 14.5196C51.177 14.7132 50.8796 15.0166 50.6598 15.4297C50.4529 15.8429 50.3495 16.3722 50.3495 17.0177V22.1689H47.324V7.7998H50.3495V14.6358L49.6707 13.7643C50.0456 13.0672 50.5822 12.5314 51.2804 12.157C51.9786 11.7826 52.7737 11.5954 53.6658 11.5954Z" fill="#0B102C"/>
+            <path d="M65.9871 22.3238C64.7976 22.3238 63.7503 22.0914 62.8452 21.6266C61.9531 21.1619 61.2614 20.5293 60.7701 19.7288C60.2788 18.9155 60.0331 17.9924 60.0331 16.9596C60.0331 15.9139 60.2723 14.9908 60.7507 14.1904C61.242 13.377 61.9079 12.7444 62.7483 12.2926C63.5887 11.8278 64.539 11.5954 65.5992 11.5954C66.6206 11.5954 67.5386 11.8149 68.3531 12.2538C69.1806 12.6799 69.8335 13.2996 70.3119 14.1129C70.7903 14.9133 71.0295 15.8751 71.0295 16.9983C71.0295 17.1145 71.023 17.2501 71.0101 17.405C70.9972 17.547 70.9842 17.6826 70.9713 17.8117H62.4961V16.0494H69.381L68.2174 16.5723C68.2174 16.0301 68.1075 15.5588 67.8877 15.1586C67.6679 14.7584 67.364 14.4486 66.9761 14.2291C66.5883 13.9967 66.1357 13.8805 65.6186 13.8805C65.1014 13.8805 64.6424 13.9967 64.2416 14.2291C63.8537 14.4486 63.5499 14.7649 63.3301 15.178C63.1103 15.5782 63.0004 16.0559 63.0004 16.611V17.0758C63.0004 17.6438 63.1232 18.1473 63.3689 18.5863C63.6275 19.0123 63.983 19.3415 64.4355 19.5739C64.901 19.7934 65.444 19.9031 66.0646 19.9031C66.6206 19.9031 67.1054 19.8192 67.5192 19.6514C67.9458 19.4835 68.3337 19.2318 68.6828 18.8961L70.2925 20.639C69.8141 21.1812 69.2129 21.6008 68.4889 21.8978C67.7648 22.1818 66.9309 22.3238 65.9871 22.3238Z" fill="#0B102C"/>
+            <path d="M73.2571 22.1689V8.61315H79.8898C81.5964 8.61315 82.8764 8.9359 83.7298 9.58141C84.596 10.2269 85.0292 11.079 85.0292 12.1376C85.0292 12.8477 84.8546 13.4674 84.5055 13.9967C84.1564 14.5131 83.6781 14.9133 83.0704 15.1974C82.4627 15.4814 81.7645 15.6234 80.9758 15.6234L81.3443 14.8294C82.1977 14.8294 82.954 14.9714 83.6134 15.2555C84.2728 15.5266 84.7835 15.9332 85.1455 16.4755C85.5205 17.0177 85.708 17.6826 85.708 18.4701C85.708 19.632 85.249 20.5422 84.331 21.2006C83.413 21.8461 82.0619 22.1689 80.2777 22.1689H73.2571ZM76.3795 19.8063H80.0449C80.8595 19.8063 81.4736 19.6772 81.8874 19.419C82.314 19.1479 82.5274 18.7218 82.5274 18.1409C82.5274 17.5728 82.314 17.1533 81.8874 16.8821C81.4736 16.5981 80.8595 16.4561 80.0449 16.4561H76.1467V14.171H79.5019C80.2647 14.171 80.8465 14.0419 81.2474 13.7837C81.6611 13.5126 81.868 13.1059 81.868 12.5637C81.868 12.0344 81.6611 11.6406 81.2474 11.3824C80.8465 11.1113 80.2647 10.9757 79.5019 10.9757H76.3795V19.8063Z" fill="#0B102C"/>
+            <path d="M93.0514 22.3238C91.8619 22.3238 90.8147 22.0914 89.9096 21.6266C89.0175 21.1619 88.3258 20.5293 87.8345 19.7288C87.3432 18.9155 87.0975 17.9924 87.0975 16.9596C87.0975 15.9139 87.3367 14.9908 87.8151 14.1904C88.3064 13.377 88.9723 12.7444 89.8127 12.2926C90.6531 11.8278 91.6034 11.5954 92.6636 11.5954C93.685 11.5954 94.603 11.8149 95.4175 12.2538C96.245 12.6799 96.8979 13.2996 97.3763 14.1129C97.8547 14.9133 98.0939 15.8751 98.0939 16.9983C98.0939 17.1145 98.0874 17.2501 98.0745 17.405C98.0615 17.547 98.0486 17.6826 98.0357 17.8117H89.5605V16.0494H96.4454L95.2817 16.5723C95.2817 16.0301 95.1719 15.5588 94.9521 15.1586C94.7323 14.7584 94.4284 14.4486 94.0405 14.2291C93.6527 13.9967 93.2001 13.8805 92.683 13.8805C92.1658 13.8805 91.7068 13.9967 91.306 14.2291C90.9181 14.4486 90.6143 14.7649 90.3945 15.178C90.1747 15.5782 90.0648 16.0559 90.0648 16.611V17.0758C90.0648 17.6438 90.1876 18.1473 90.4333 18.5863C90.6919 19.0123 91.0474 19.3415 91.4999 19.5739C91.9654 19.7934 92.5084 19.9031 93.129 19.9031C93.685 19.9031 94.1698 19.8192 94.5836 19.6514C95.0102 19.4835 95.3981 19.2318 95.7472 18.8961L97.3569 20.639C96.8785 21.1812 96.2773 21.6008 95.5533 21.8978C94.8292 22.1818 93.9953 22.3238 93.0514 22.3238Z" fill="#0B102C"/>
+            <path d="M103.618 22.3238C102.726 22.3238 101.866 22.2205 101.039 22.0139C100.224 21.7945 99.578 21.5234 99.0996 21.2006L100.108 19.0317C100.586 19.3286 101.149 19.5739 101.795 19.7676C102.455 19.9483 103.101 20.0387 103.735 20.0387C104.433 20.0387 104.924 19.9548 105.209 19.7869C105.506 19.6191 105.655 19.3867 105.655 19.0898C105.655 18.8445 105.538 18.6637 105.306 18.5476C105.086 18.4185 104.789 18.3216 104.414 18.2571C104.039 18.1925 103.625 18.128 103.172 18.0634C102.733 17.9989 102.287 17.915 101.834 17.8117C101.382 17.6955 100.968 17.5276 100.593 17.3082C100.218 17.0887 99.9142 16.7918 99.6814 16.4174C99.4616 16.043 99.3518 15.5588 99.3518 14.965C99.3518 14.3066 99.5392 13.7256 99.9142 13.2221C100.302 12.7186 100.858 12.3248 101.582 12.0408C102.306 11.7439 103.172 11.5954 104.181 11.5954C104.892 11.5954 105.616 11.6729 106.353 11.8278C107.09 11.9827 107.704 12.2086 108.195 12.5056L107.187 14.6551C106.683 14.3582 106.172 14.1581 105.655 14.0548C105.151 13.9386 104.659 13.8805 104.181 13.8805C103.509 13.8805 103.017 13.9709 102.707 14.1516C102.397 14.3324 102.241 14.5648 102.241 14.8488C102.241 15.107 102.351 15.3006 102.571 15.4297C102.804 15.5588 103.108 15.6621 103.483 15.7396C103.858 15.817 104.265 15.8881 104.704 15.9526C105.157 16.0042 105.61 16.0882 106.062 16.2044C106.515 16.3205 106.922 16.4884 107.284 16.7079C107.659 16.9144 107.963 17.2049 108.195 17.5793C108.428 17.9408 108.544 18.4185 108.544 19.0123C108.544 19.6578 108.351 20.2323 107.963 20.7358C107.575 21.2264 107.012 21.6137 106.275 21.8978C105.551 22.1818 104.666 22.3238 103.618 22.3238Z" fill="#0B102C"/>
+            <path d="M114.678 22.3238C113.45 22.3238 112.493 22.0139 111.808 21.3943C111.122 20.7617 110.78 19.8257 110.78 18.5863V9.44586H113.805V18.5476C113.805 18.9865 113.921 19.3286 114.154 19.5739C114.387 19.8063 114.704 19.9225 115.104 19.9225C115.583 19.9225 115.99 19.7934 116.326 19.5352L117.141 21.6654C116.831 21.8848 116.456 22.0527 116.016 22.1689C115.589 22.2722 115.143 22.3238 114.678 22.3238ZM109.17 14.3066V11.9827H116.404V14.3066H109.17Z" fill="#0B102C"/>
+            <path d="M119.053 22.1689V8.61315H124.929C126.144 8.61315 127.191 8.81326 128.071 9.21347C128.95 9.60078 129.629 10.1624 130.107 10.8983C130.585 11.6341 130.825 12.512 130.825 13.5319C130.825 14.5389 130.585 15.4104 130.107 16.1463C129.629 16.8821 128.95 17.4502 128.071 17.8504C127.191 18.2377 126.144 18.4314 124.929 18.4314H120.798L122.194 17.0177V22.1689H119.053ZM122.194 17.3663L120.798 15.8751H124.754C125.724 15.8751 126.448 15.6686 126.926 15.2555C127.405 14.8423 127.644 14.2678 127.644 13.5319C127.644 12.7831 127.405 12.2022 126.926 11.7891C126.448 11.3759 125.724 11.1694 124.754 11.1694H120.798L122.194 9.67824V17.3663Z" fill="#0B102C"/>
+            <path d="M133.068 22.1689V8.61315H139.235C140.709 8.61315 142.008 8.89717 143.133 9.46522C144.258 10.0204 145.137 10.8014 145.771 11.8084C146.404 12.8154 146.721 14.0096 146.721 15.391C146.721 16.7595 146.404 17.9537 145.771 18.9736C145.137 19.9806 144.258 20.7681 143.133 21.3362C142.008 21.8913 140.709 22.1689 139.235 22.1689H133.068ZM136.209 19.5933H139.08C139.985 19.5933 140.767 19.4255 141.426 19.0898C142.099 18.7412 142.616 18.2506 142.978 17.618C143.353 16.9854 143.54 16.2431 143.54 15.391C143.54 14.526 143.353 13.7837 142.978 13.164C142.616 12.5314 142.099 12.0473 141.426 11.7116C140.767 11.363 139.985 11.1887 139.08 11.1887H136.209V19.5933Z" fill="#0B102C"/>
+            <path d="M151.999 14.7132H158.516V17.2307H151.999V14.7132ZM152.232 22.1689H149.09V8.61315H159.35V11.1306H152.232V22.1689Z" fill="#0B102C"/>
+          </svg>
+        </a>
+        <nav class="mu-nav" id="mu-nav"></nav>
+        <button class="mu-login" data-act="login"></button>
+      </header>
+
+      <div class="mu-herorow">
+        <div class="mu-left">
+          <div class="mu-head-block">
+            <div class="mu-title-block">
+              <h1 class="mu-h1">PDF tools built for the way you work</h1>
+              <p class="mu-sub">Edit, convert, sign, and compress the contracts, invoices, and forms your business depends on, right in your browser.</p>
+            </div>
+            <div class="mu-tp">
+              <div class="mu-tp-row">
+                <span class="mu-tp-excellent">Excellent</span>
+                <div class="mu-stars" id="mu-stars"></div>
+                <span class="mu-tp-brand" id="mu-tp-brand"></span>
+              </div>
+              <p class="mu-trusted">Trusted by <b>10 million professionals</b></p>
+            </div>
+          </div>
+          <div class="mu-usedby">
+            <p class="mu-usedby-label">Used by professionals like you</p>
+            <div class="mu-usedby-row" id="mu-usedby"></div>
+          </div>
+        </div>
+        <div class="mu-right">
+          <div id="mu-mount"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mu-backdrop">
+    <div class="mu-backdrop-head">
+      <h2>TheBestPDF at a glance</h2>
+      <p>Everything you need to know about our platform — convert, edit, sign and compress documents without leaving your browser.</p>
+    </div>
+    <div class="mu-features" id="mu-features"></div>
+  </section>
+
+  <div class="mu-toasts" id="mu-toasts"></div>
+  <input id="mu-file" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" hidden>
+</div>
+
+<script>
+  (function () {
+    var root = document.querySelector('.mu-root');
+    var mount = root.querySelector('#mu-mount');
+    var fileInput = root.querySelector('#mu-file');
+    var toasts = root.querySelector('#mu-toasts');
+
+    var MAX_FILES = 20, MAX_SIZE = 100 * 1024 * 1024, ACCEPTED = ['pdf', 'jpg', 'jpeg', 'png'];
+    var BADGE = { pdf: '#F23030', jpg: '#13C296', jpeg: '#13C296', png: '#3758F9' };
+
+    var ILLO = '<svg width="104" height="104" viewBox="0 0 104 104" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#muc)"><path opacity="0.29" d="M95.8363 35.9875C78.4944 59.4593 57.6205 71.728 41.9136 73.3214C35.4691 74.1955 20.9832 71.885 14.5959 55.6496C9.53227 42.7789 15.3194 36.7713 21.3933 35.0273C27.0249 33.4103 30.9568 39.2698 28.3491 44.5168C24.8684 51.5201 16.4219 59.0483 0.76482 57.5918" stroke="#5D72DC" stroke-width="1.39423" stroke-linecap="round"/><g filter="url(#muf0)"><ellipse cx="57.0651" cy="59.5483" rx="20.4927" ry="19.3657" transform="rotate(169.626 57.0651 59.5483)" fill="#9DFFE6" fill-opacity="0.7"/></g><g opacity="0.51" filter="url(#muf1)"><ellipse cx="56.7418" cy="52.3605" rx="25.1346" ry="23.7523" transform="rotate(169.626 56.7418 52.3605)" fill="#C0CAFA" fill-opacity="0.45"/></g><g filter="url(#muf2)"><path d="M34.9778 32.1455C35.0649 31.6649 35.5252 31.3461 36.0057 31.4333L58.0626 35.4353L65.2692 46.0928L59.5667 77.5217C59.4796 78.0023 59.0193 78.3211 58.5388 78.2339L28.5029 72.7842C28.0224 72.697 27.7035 72.2368 27.7907 71.7563L34.9778 32.1455Z" fill="#BEC9FF"/><rect x="37.4784" y="48.2333" width="21.2081" height="1.94068" rx="0.970339" transform="rotate(11.2214 37.4784 48.2333)" fill="#748CFF" fill-opacity="0.9"/><rect x="38.4445" y="43.3583" width="21.2081" height="1.94068" rx="0.970339" transform="rotate(11.2214 38.4445 43.3583)" fill="#748CFF" fill-opacity="0.9"/><rect x="36.5244" y="53.0558" width="21.2081" height="1.94068" rx="0.970339" transform="rotate(11.2214 36.5244 53.0558)" fill="#748CFF" fill-opacity="0.9"/><rect x="35.5664" y="57.8762" width="21.2081" height="1.94068" rx="0.970339" transform="rotate(11.2214 35.5664 57.8762)" fill="#748CFF" fill-opacity="0.9"/><rect x="34.6124" y="62.6986" width="11.0817" height="1.94068" rx="0.970339" transform="rotate(11.2214 34.6124 62.6986)" fill="#748CFF" fill-opacity="0.9"/></g><g opacity="0.51" filter="url(#muf3)"><ellipse cx="78.2349" cy="30.0029" rx="11.2178" ry="10.6008" transform="rotate(169.626 78.2349 30.0029)" fill="#BEC9FF"/></g><g filter="url(#muf4)"><path d="M41.5047 31.5354C41.492 31.0472 41.8775 30.6411 42.3657 30.6285L66.8564 29.9914L76.9107 39.755L77.8175 74.6183C77.8302 75.1065 77.4447 75.5125 76.9565 75.5252L43.5561 76.394C43.0678 76.4067 42.6618 76.0212 42.6491 75.533L41.5047 31.5354Z" fill="white"/><rect x="47.7495" y="48.2179" width="23.103" height="2.11407" rx="1.05704" transform="rotate(-0.552533 47.7495 48.2179)" fill="#BEC9FF"/><rect x="47.697" y="42.8053" width="23.103" height="2.11407" rx="1.05704" transform="rotate(-0.552533 47.697 42.8053)" fill="#BEC9FF"/><rect x="47.8021" y="53.5739" width="23.103" height="2.11407" rx="1.05704" transform="rotate(-0.552533 47.8021 53.5739)" fill="#BEC9FF"/><rect x="47.8546" y="58.9279" width="23.103" height="2.11407" rx="1.05704" transform="rotate(-0.552533 47.8546 58.9279)" fill="#BEC9FF"/><rect x="47.9072" y="64.2819" width="12.0718" height="2.11407" rx="1.05704" transform="rotate(-0.552533 47.9072 64.2819)" fill="#BEC9FF"/></g><path opacity="0.27" d="M51.5108 68.2611C53.133 68.2456 54.4731 69.5147 54.5465 71.1354L54.7706 76.0608L42.9533 76.2819L42.2532 68.3571L42.3761 68.349L51.5108 68.2611Z" fill="#748CFF" fill-opacity="0.9"/><path d="M79.8741 66.3077L101.19 49.2802C102.193 48.4792 102.356 47.0171 101.555 46.0144L101.086 45.4274C100.285 44.4247 98.8232 44.2612 97.8205 45.0622L76.3971 62.1755C75.7122 62.7226 75.1407 63.3981 74.7145 64.164L72.868 67.4824C72.5712 68.0158 73.0548 68.6461 73.6468 68.4975L77.3084 67.5787C78.2448 67.3437 79.1198 66.9103 79.8741 66.3077Z" fill="#13C296"/><path d="M72.914 68.9092L75.1542 68.1161L73.5993 66.1697L72.3605 68.2318C72.136 68.6055 72.5031 69.0547 72.914 68.9092Z" fill="#172151"/><path d="M101.19 49.2802L98.7905 51.1969L95.4216 46.9795L97.5291 45.296L97.8511 45.0464C98.8549 44.2681 100.298 44.4401 101.09 45.4325L101.555 46.0144C102.356 47.0171 102.193 48.4792 101.19 49.2802Z" fill="#172151"/><path d="M98.7894 51.1971L95.4205 46.9797L94.2162 47.9417L97.5852 52.1591L98.7894 51.1971Z" fill="white"/><path d="M53.0708 71.9832C52.9817 70.978 52.1563 70.1974 51.1477 70.1645L32.1348 69.5433C31.6288 69.5267 31.1371 69.7123 30.7682 70.0591C30.0195 70.7629 29.6261 71.7655 29.6963 72.7907L30.3495 82.3348C30.4505 83.8094 31.6822 84.9504 33.1602 84.9384L50.9141 84.7944C51.9347 84.7861 52.899 84.3252 53.5465 83.5362C53.864 83.1492 54.0171 82.6532 53.9729 82.1545L53.0708 71.9832Z" fill="#172151"/><path d="M51.5559 69.5083L32.8726 69.6184C31.9566 69.624 31.2335 70.3971 31.2888 71.3114L31.9304 81.9211C31.9816 82.7675 32.6851 83.4262 33.5331 83.4214L52.2163 83.3113C53.1324 83.3059 53.8563 82.5327 53.8011 81.6183L53.1595 71.0087C53.1083 70.1621 52.404 69.5033 51.5559 69.5083Z" fill="white" stroke="white" stroke-width="0.798438" stroke-linejoin="round"/><path d="M51.6359 76.9499L54.0958 79.9286L54.227 81.6127C54.3169 82.7667 53.4096 83.7549 52.2522 83.7638L33.5089 83.9066C32.4539 83.9147 31.5748 83.1003 31.5023 82.0477L31.3749 80.1968L37.3494 74.4171C38.1269 73.6649 39.3621 73.669 40.1346 74.4264L44.3679 78.5763C45.1946 79.3868 46.535 79.3262 47.2854 78.4446L48.5767 76.9273C49.3815 75.9817 50.8452 75.9925 51.6359 76.9499Z" fill="#3758F9"/><ellipse cx="1.48187" cy="1.52495" rx="1.48187" ry="1.52495" transform="matrix(-0.999983 0.00589359 0.00589359 0.999983 46.8759 72.7412)" fill="#3758F9"/><path d="M83.0986 26.446C83.0319 25.4794 82.2595 24.7117 81.2925 24.6508L69.5612 23.9127C69.051 23.8807 68.5495 24.0558 68.1703 24.3986C67.4111 25.0848 66.9998 26.0754 67.0497 27.0976L67.5198 36.7289C67.5901 38.1683 68.7766 39.2999 70.2178 39.3017L80.7018 39.3154C81.7201 39.3168 82.6877 38.8714 83.349 38.097C83.6772 37.7126 83.8416 37.2148 83.8068 36.7105L83.0986 26.446Z" fill="#172151"/><path d="M81.6868 24.0194L70.208 23.961C69.3267 23.9566 68.6197 24.6893 68.6555 25.5698L69.0953 36.3317C69.129 37.157 69.8059 37.8105 70.6318 37.8148L82.1106 37.8722C82.992 37.8766 83.699 37.1441 83.663 36.2634L83.2233 25.5015C83.1894 24.6763 82.5127 24.0236 81.6868 24.0194Z" fill="white" stroke="white" stroke-width="0.772773" stroke-linejoin="round"/><path d="M76.8381 34.1645L76.5962 27.7907" stroke="#3758F9" stroke-width="1.93193" stroke-linecap="round"/><path d="M79.8464 27.8499L73.3502 27.7281" stroke="#3758F9" stroke-width="1.93193" stroke-linecap="round"/><path d="M45.2078 36.2621L44.9934 30.6844C44.9782 30.2879 45.2873 29.9541 45.6838 29.9389C46.0803 29.9236 46.414 30.2327 46.4293 30.6292L46.7285 38.416C46.759 39.209 46.1409 39.8765 45.3479 39.907C44.5549 39.9375 43.8873 39.3193 43.8568 38.5263L43.5427 30.3537C43.4982 29.1943 44.4019 28.2183 45.5614 28.1738C46.7202 28.1292 47.6959 29.0323 47.7413 30.1911" stroke="#3758F9" stroke-width="0.929484" stroke-linecap="round"/></g><defs><filter id="muf0" x="20.6632" y="24.2" width="72.8039" height="70.6966" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="b"/><feBlend mode="normal" in="SourceGraphic" in2="b" result="s"/><feGaussianBlur stdDeviation="7.97072"/></filter><filter id="muf1" x="15.7053" y="12.6163" width="82.073" height="79.4884" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="b"/><feBlend mode="normal" in="SourceGraphic" in2="b" result="s"/><feGaussianBlur stdDeviation="7.97072"/></filter><filter id="muf2" x="26.1498" y="31.4189" width="39.3519" height="48.6883" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="b"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h"/><feOffset dx="-0.697113" dy="0.929484"/><feGaussianBlur stdDeviation="0.464742"/><feComposite in2="h" operator="out"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.11 0"/><feBlend mode="normal" in2="b" result="e"/><feBlend mode="normal" in="SourceGraphic" in2="e"/></filter><filter id="muf3" x="51.0934" y="3.43815" width="54.283" height="53.1296" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="b"/><feBlend mode="normal" in="SourceGraphic" in2="b" result="s"/><feGaussianBlur stdDeviation="7.97072"/></filter><filter id="muf4" x="39.8778" y="29.9914" width="38.1724" height="48.2618" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="b"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h"/><feOffset dx="-0.697113" dy="0.929484"/><feGaussianBlur stdDeviation="0.464742"/><feComposite in2="h" operator="out"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.11 0"/><feBlend mode="normal" in2="b" result="e"/><feBlend mode="normal" in="SourceGraphic" in2="e"/></filter><clipPath id="muc"><rect width="104" height="104" fill="white"/></clipPath></defs></svg>';
+
+    var I = {
+      upload: '<path d="M12 16V5"/><path d="M8 9l4-4 4 4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>',
+      chevron: '<path d="M6 9l6 6 6-6"/>',
+      chevronR: '<path d="M9 6l6 6-6 6"/>',
+      edit: '<path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14 7l3 3"/>',
+      download: '<path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 18h14"/>',
+      trash: '<path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+      close: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
+      info: '<circle cx="12" cy="12" r="9"/><path d="M12 11.5v5"/><circle cx="12" cy="7.6" r="0.9" fill="currentColor" stroke="none"/>',
+      computer: '<rect x="3" y="5" width="18" height="11" rx="1.5"/><path d="M8.5 20h7"/><path d="M12 16v4"/>',
+      folder: '<path d="M4 7a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>',
+      cloud: '<path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.4A3.5 3.5 0 0 1 17 18z"/>',
+      link: '<path d="M10.5 13.5a3.5 3.5 0 0 0 5 0l2-2a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M13.5 10.5a3.5 3.5 0 0 0-5 0l-2 2a3.5 3.5 0 0 0 5 5l1-1"/>',
+      login: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l4-4-4-4"/><path d="M14 12H4"/>',
+      grid: '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
+      convert: '<path d="M4 8.5h14l-3.5-3.5"/><path d="M20 15.5H6l3.5 3.5"/>',
+      doc: '<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M9 12h6"/><path d="M9 16h5"/>',
+      home: '<path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
+      briefcase: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>',
+      notes: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6"/><path d="M9 13h6"/><path d="M9 17h3"/>',
+      star: '<path d="M12 3l2.6 5.9 6.4.5-4.9 4.2 1.5 6.3L12 17l-5.6 3.4 1.5-6.3L3 9.4l6.4-.5z"/>',
+      drag: '<circle cx="9" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="15" cy="18" r="1.4"/>',
+      check: '<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" stroke-width="2"/>'
+    };
+    function ico(name, size, opt) {
+      opt = opt || {};
+      var s = size || 24;
+      var extra = opt.fill ? 'fill:currentColor;stroke:none;' : '';
+      return '<svg class="mu-ico' + (opt.fill ? ' mu-ico--fill' : '') + '" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" style="width:' + s + 'px;height:' + s + 'px;' + extra + '" aria-hidden="true">' + I[name] + '</svg>';
+    }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+    /* ── static chrome ── */
+    root.querySelector('#mu-nav').innerHTML = [
+      { l: 'Solutions', i: 'grid', chev: true, active: true },
+      { l: 'PDF Converter', i: 'convert' },
+      { l: 'PDF Editor', i: 'edit' },
+      { l: 'Legal Forms', i: 'doc' }
+    ].map(function (n, idx) {
+      return '<button class="mu-nav-item' + (n.active ? ' is-active' : '') + '" data-act="nav">' + ico(n.i, 24) + '<span>' + n.l + '</span>' + (n.chev ? ico('chevron', 20) : '') + '</button>' + (idx === 0 ? '<span class="mu-nav-sep"></span>' : '');
+    }).join('');
+    root.querySelector('.mu-login').innerHTML = ico('login', 20) + 'Log in';
+    (function () {
+      var s = '';
+      for (var i = 0; i < 4; i++) s += '<span class="mu-star">' + ico('star', 20, { fill: true }) + '</span>';
+      s += '<span class="mu-star mu-star--half"><span class="mu-half"></span>' + ico('star', 20, { fill: true }) + '</span>';
+      root.querySelector('#mu-stars').innerHTML = s;
+    })();
+    root.querySelector('#mu-tp-brand').innerHTML = '<span style="color:#00b67a">' + ico('star', 22, { fill: true }) + '</span><b>Trustpilot</b>';
+    root.querySelector('#mu-usedby').innerHTML = [
+      { i: 'home', l: 'Freelancers' },
+      { i: 'briefcase', l: 'Small &amp; medium<br>businesses' },
+      { i: 'notes', l: 'Growing teams' }
+    ].map(function (u) { return '<div class="mu-usecase">' + ico(u.i, 34) + '<span>' + u.l + '</span></div>'; }).join('');
+    root.querySelector('#mu-features').innerHTML = [
+      { t: 'Convert anything', d: 'Turn PDFs into Word, Excel, images and back — with layout kept intact.' },
+      { t: 'Edit in the browser', d: 'Add text, annotate, reorder and merge pages instantly, no install needed.' },
+      { t: 'Sign &amp; protect', d: 'Fill forms, e-sign and lock documents with a password in a few clicks.' }
+    ].map(function (f) { return '<div class="mu-feature"><div class="mu-feature-ico">' + ico('doc', 24) + '</div><h3>' + f.t + '</h3><p>' + f.d + '</p></div>'; }).join('');
+
+    /* ── state ── */
+    var state = { flow: 'idle', files: [] };
+    var idSeq = 0;
+    var dragFrom = null;
+
+    function allDone() { return state.files.length > 0 && state.files.every(function (f) { return f.status === 'done'; }); }
+    function fmtSize(b) {
+      if (b < 1024) return b + ' B';
+      if (b < 1048576) return Math.round(b / 1024) + ' KB';
+      var mb = b / 1048576; return (mb >= 10 ? Math.round(mb) : mb.toFixed(1)) + ' MB';
+    }
+    function extOf(n) { var m = n.toLowerCase().match(/\.([a-z0-9]+)$/); return m ? m[1] : ''; }
+
+    function showToast(msg, type) {
+      var colors = { error: '#f04438', success: '#13c296', info: '#3758f9' };
+      var glyph = type === 'error' ? 'info' : type === 'success' ? 'check' : 'info';
+      var el = document.createElement('div');
+      el.className = 'mu-toast';
+      el.innerHTML = '<span style="color:' + (colors[type] || colors.info) + ';display:inline-flex">' + ico(glyph, 20, { fill: type === 'success' }) + '</span>' + esc(msg);
+      toasts.appendChild(el);
+      setTimeout(function () { el.remove(); }, 3200);
+    }
+
+    function menu(align) {
+      var items = [
+        { act: 'menu-device', i: 'computer', l: 'From device' },
+        { act: 'menu-cloud', i: 'folder', l: 'Google Drive' },
+        { act: 'menu-cloud', i: 'cloud', l: 'Dropbox' },
+        { act: 'menu-cloud', i: 'link', l: 'By URL' }
+      ];
+      return '<div class="mu-menu" data-menu hidden>' + items.map(function (m) {
+        return '<button class="mu-menu-item" data-act="' + m.act + '" data-label="' + m.l.replace(/&amp;/g, '&') + '">' + ico(m.i, 20) + m.l + '</button>';
+      }).join('') + '</div>';
+    }
+
+    function renderIdle() {
+      return '<div class="mu-cardwrap mu-anim">' +
+        '<div class="mu-card mu-dropcard" data-drop>' +
+          '<div class="mu-dashed">' +
+            ILLO +
+            '<div class="mu-drop-textwrap">' +
+              '<p class="mu-drop-title">Drop files here to start</p>' +
+              '<div class="mu-drop-sub"><span>Up to 20 files</span><b>·</b><span>Size up to 100 MB</span><b>·</b><span>PDF, JPG, PNG</span></div>' +
+            '</div>' +
+            '<div class="mu-split">' +
+              '<div class="mu-split-inner">' +
+                '<button class="mu-split-main" data-act="pick">' + ico('upload', 24) + '<span>Upload files</span></button>' +
+                '<span class="mu-split-div"></span>' +
+                '<button class="mu-split-chev" data-act="toggle-source" aria-label="Choose upload source">' + ico('chevron', 24) + '</button>' +
+              '</div>' + menu() +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<p class="mu-terms">By uploading a file, you agree to our <a href="#" onclick="return false">Terms of Use</a> and acknowledge our <a href="#" onclick="return false">Privacy Policy</a></p>' +
+      '</div>';
+    }
+
+    function thumb(f) {
+      if (f.previewUrl) return '<div class="mu-thumb"><img src="' + f.previewUrl + '" alt=""></div>';
+      var color = BADGE[f.ext] || '#94a3b8';
+      var lines = [26, 20, 23, 17, 15].map(function (w) { return '<span style="width:' + w + 'px"></span>'; }).join('');
+      return '<div class="mu-thumb"><div class="mu-thumb-lines">' + lines + '</div><span class="mu-thumb-badge" style="background:' + color + '">' + esc(f.ext) + '</span></div>';
+    }
+
+    function renderRow(f, i) {
+      var meta;
+      if (f.status === 'uploading') {
+        meta = '<div class="mu-prog"><div class="mu-prog-track"><div class="mu-prog-fill" style="width:' + f.progress + '%"></div></div><span class="mu-prog-pct">' + Math.round(f.progress) + '%</span></div>';
+      } else {
+        meta = '<span class="mu-row-size">' + fmtSize(f.size) + '</span>';
+      }
+      var actions = f.status === 'uploading'
+        ? '<button class="mu-iconbtn" data-act="remove" data-id="' + f.id + '" aria-label="Cancel">' + ico('close', 22) + '</button>'
+        : '<button class="mu-iconbtn" data-act="edit" aria-label="Rename">' + ico('edit', 22) + '</button>' +
+          '<button class="mu-iconbtn" data-act="download" data-name="' + esc(f.name) + '" aria-label="Download">' + ico('download', 22) + '</button>' +
+          '<button class="mu-iconbtn" data-act="remove" data-id="' + f.id + '" aria-label="Delete">' + ico('trash', 22) + '</button>';
+      return '<div class="mu-row" draggable="true" data-index="' + i + '" data-id="' + f.id + '">' +
+        '<div class="mu-row-left">' +
+          '<button class="mu-handle" tabindex="-1" aria-label="Reorder">' + ico('drag', 20, { fill: true }) + '</button>' +
+          thumb(f) +
+          '<div class="mu-row-meta"><p class="mu-row-name" title="' + esc(f.name) + '">' + esc(f.name) + '</p>' + meta + '</div>' +
+        '</div>' +
+        '<div class="mu-row-actions">' + actions + '</div>' +
+      '</div>';
+    }
+
+    function renderList() {
+      var rows = state.files.map(renderRow).join('');
+      var done = allDone();
+      return '<div class="mu-cardwrap mu-anim"><div class="mu-card mu-listcard">' +
+        '<div class="mu-list-head">' +
+          '<p class="mu-list-count">Uploaded files: <b>' + state.files.length + '</b>/' + MAX_FILES + '</p>' +
+          '<div class="mu-split mu-split--sm">' +
+            '<div class="mu-split-inner">' +
+              '<button class="mu-split-main" data-act="pick">' + ico('upload', 22) + '<span>Add files</span></button>' +
+              '<span class="mu-split-div"></span>' +
+              '<button class="mu-split-chev" data-act="toggle-source" aria-label="Choose upload source">' + ico('chevron', 22) + '</button>' +
+            '</div>' + menu() +
+          '</div>' +
+        '</div>' +
+        '<div class="mu-list-body"><div class="mu-table">' + rows + '</div></div>' +
+        '<div class="mu-slot">' +
+          '<div class="mu-merge">' + ico('info', 22) + 'All files will be merged in 1 file</div>' +
+          '<button class="mu-cta" data-act="continue"' + (done ? '' : ' disabled') + '>' + (done ? 'Continue to Edit' + ico('chevronR', 18) : 'Uploading…') + '</button>' +
+        '</div>' +
+      '</div></div>';
+    }
+
+    function renderDone() {
+      var n = state.files.length;
+      return '<div class="mu-cardwrap mu-anim"><div class="mu-card mu-done">' +
+        '<div class="mu-done-badge">' + ico('check', 48) + '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:8px;align-items:center">' +
+          '<h3>Ready to edit</h3>' +
+          '<p>' + n + ' ' + (n === 1 ? 'file was' : 'files were') + ' uploaded and merged into a single document. This is where the editor would open.</p>' +
+        '</div>' +
+        '<button class="mu-startover" data-act="reset">' + ico('convert', 20) + 'Start over</button>' +
+      '</div></div>';
+    }
+
+    function render() {
+      mount.innerHTML = state.flow === 'idle' ? renderIdle() : state.flow === 'list' ? renderList() : renderDone();
+    }
+
+    function addFiles(list) {
+      var arr = Array.prototype.slice.call(list);
+      if (!arr.length) return;
+      var slots = MAX_FILES - state.files.length;
+      if (slots <= 0) { showToast('You can upload up to ' + MAX_FILES + ' files.', 'error'); return; }
+      var accepted = [], rType = 0, rSize = 0, over = 0;
+      arr.forEach(function (file) {
+        var ext = extOf(file.name);
+        if (ACCEPTED.indexOf(ext) < 0) { rType++; return; }
+        if (file.size > MAX_SIZE) { rSize++; return; }
+        if (accepted.length >= slots) { over++; return; }
+        var isImg = ext === 'jpg' || ext === 'jpeg' || ext === 'png';
+        accepted.push({
+          id: 'f' + (++idSeq), name: file.name, size: file.size,
+          ext: ext === 'jpeg' ? 'jpg' : ext, progress: 0, status: 'uploading',
+          speed: 7 + Math.floor(Math.random() * 8),
+          previewUrl: isImg ? URL.createObjectURL(file) : null
+        });
+      });
+      if (rType) showToast(rType + ' file(s) skipped — only PDF, JPG, PNG.', 'error');
+      if (rSize) showToast(rSize + ' file(s) skipped — over ' + fmtSize(MAX_SIZE) + '.', 'error');
+      if (over) showToast(over + ' file(s) skipped — limit is ' + MAX_FILES + ' files.', 'error');
+      if (accepted.length) { state.files = state.files.concat(accepted); state.flow = 'list'; render(); }
+    }
+    function removeFile(id) {
+      var f = state.files.filter(function (x) { return x.id === id; })[0];
+      if (f && f.previewUrl) URL.revokeObjectURL(f.previewUrl);
+      state.files = state.files.filter(function (x) { return x.id !== id; });
+      if (!state.files.length) state.flow = 'idle';
+      render();
+    }
+    function reorder(from, to) {
+      if (from == null || to == null || from === to) return;
+      var arr = state.files.slice();
+      var moved = arr.splice(from, 1)[0];
+      arr.splice(to, 0, moved);
+      state.files = arr; render();
+    }
+    function reset() {
+      state.files.forEach(function (f) { if (f.previewUrl) URL.revokeObjectURL(f.previewUrl); });
+      state = { flow: 'idle', files: [] }; render();
+    }
+    function closeMenus() {
+      var m = mount.querySelectorAll('[data-menu]');
+      for (var i = 0; i < m.length; i++) { m[i].hidden = true; m[i].closest('.mu-split').classList.remove('is-open'); }
+    }
+
+    /* ── events ── */
+    fileInput.addEventListener('change', function () { if (this.files && this.files.length) addFiles(this.files); this.value = ''; });
+
+    document.addEventListener('click', function (e) {
+      if (!root.contains(e.target)) return;
+      var chev = e.target.closest('[data-act="toggle-source"]');
+      var inMenu = e.target.closest('[data-menu]');
+      if (!chev && !inMenu) closeMenus();
+      var el = e.target.closest('[data-act]');
+      if (!el || !root.contains(el)) return;
+      var act = el.getAttribute('data-act');
+      if (act === 'pick') fileInput.click();
+      else if (act === 'toggle-source') {
+        var m = el.closest('.mu-split').querySelector('[data-menu]');
+        var willOpen = m.hidden; closeMenus();
+        if (willOpen) { m.hidden = false; el.closest('.mu-split').classList.add('is-open'); }
+      }
+      else if (act === 'menu-device') { closeMenus(); fileInput.click(); }
+      else if (act === 'menu-cloud') { closeMenus(); showToast((el.getAttribute('data-label') || 'That source') + ' is not wired up in this prototype.', 'info'); }
+      else if (act === 'remove') removeFile(el.getAttribute('data-id'));
+      else if (act === 'edit') showToast('Editing is out of scope for this prototype.', 'info');
+      else if (act === 'download') showToast('Downloading “' + (el.getAttribute('data-name') || 'file') + '”…', 'success');
+      else if (act === 'continue') { if (allDone()) { state.flow = 'done'; render(); } }
+      else if (act === 'reset') reset();
+      else if (act === 'login') showToast('Log in is out of scope for this prototype.', 'info');
+      else if (act === 'nav') { /* backdrop nav — no-op */ }
+    });
+
+    mount.addEventListener('dragstart', function (e) {
+      var r = e.target.closest('.mu-row'); if (!r) return;
+      dragFrom = +r.getAttribute('data-index'); r.classList.add('mu-row--dragging');
+      if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', ''); } catch (x) {} }
+    });
+    mount.addEventListener('dragenter', function (e) {
+      var dz = e.target.closest('[data-drop]'); if (dz && dragFrom == null) { e.preventDefault(); dz.classList.add('mu-drop--over'); }
+    });
+    mount.addEventListener('dragover', function (e) {
+      var dz = e.target.closest('[data-drop]'); if (dz && dragFrom == null) { e.preventDefault(); return; }
+      var r = e.target.closest('.mu-row'); if (r && dragFrom != null) {
+        e.preventDefault();
+        var rows = mount.querySelectorAll('.mu-row');
+        for (var i = 0; i < rows.length; i++) rows[i].classList.remove('mu-row--over');
+        if (+r.getAttribute('data-index') !== dragFrom) r.classList.add('mu-row--over');
+      }
+    });
+    mount.addEventListener('dragleave', function (e) {
+      var dz = e.target.closest('[data-drop]'); if (dz && !dz.contains(e.relatedTarget)) dz.classList.remove('mu-drop--over');
+    });
+    mount.addEventListener('drop', function (e) {
+      var dz = e.target.closest('[data-drop]');
+      if (dz && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        e.preventDefault(); dz.classList.remove('mu-drop--over'); addFiles(e.dataTransfer.files); return;
+      }
+      var r = e.target.closest('.mu-row');
+      if (r && dragFrom != null) { e.preventDefault(); reorder(dragFrom, +r.getAttribute('data-index')); dragFrom = null; }
+    });
+    mount.addEventListener('dragend', function () {
+      dragFrom = null;
+      var els = mount.querySelectorAll('.mu-row--over,.mu-row--dragging');
+      for (var i = 0; i < els.length; i++) els[i].classList.remove('mu-row--over', 'mu-row--dragging');
+    });
+
+    setInterval(function () {
+      var changed = false;
+      state.files.forEach(function (f) {
+        if (f.status === 'uploading') { changed = true; f.progress = Math.min(100, f.progress + f.speed); if (f.progress >= 100) f.status = 'done'; }
+      });
+      if (changed) render();
+    }, 110);
+
+    render();
+  })();
+</script>
